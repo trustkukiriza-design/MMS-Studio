@@ -24,18 +24,25 @@ const nav: { label: Tab; icon: string; group: string }[] = [
   { label: "Settings", icon: "⚙", group: "MANAGE" },
 ];
 
+function Brand() {
+  return <div className="brand-lockup">
+    <div className="brand-mark">M</div>
+    <div><div className="brand-name">MMS <span>STUDIO</span></div><div className="brand-byline">A KUKIRIZA TRUST CREATIVE WORKSPACE</div></div>
+  </div>;
+}
+
 function SetupScreen() {
   return <main className="setup-shell">
     <div className="setup-card">
       <Brand />
       <div className="eyebrow">ONE LAST CONNECTION</div>
       <h1>Your studio is ready for its identity layer.</h1>
-      <p className="muted">MMS Studio's secure sign-in needs a Supabase project. The source code is already prepared; the project URL and public anon key have not been configured yet.</p>
+      <p className="muted">MMS Studio's secure sign-in needs an active Supabase project. The source code is prepared, but the project URL and public anon key have not been configured for this app.</p>
       <ol className="setup-steps">
-        <li>Create a project in Supabase.</li>
+        <li>Create or select an active Supabase project.</li>
         <li>Run <code>supabase/migrations/0001_initial_schema.sql</code> in its SQL Editor.</li>
         <li>Copy the project URL and anon/publishable key into <code>web/.env.local</code>.</li>
-        <li>Set the Auth site URL and email redirect URLs, then enable email confirmation.</li>
+        <li>Set the Auth site URL and callback allow-list, then enable email confirmation.</li>
       </ol>
       <div className="setup-actions">
         <a className="button primary" href="https://supabase.com/dashboard" target="_blank" rel="noreferrer">Open Supabase ↗</a>
@@ -44,13 +51,6 @@ function SetupScreen() {
       <p className="tiny">Never paste a service-role key or social API secret into this browser app.</p>
     </div>
   </main>;
-}
-
-function Brand() {
-  return <div className="brand-lockup">
-    <div className="brand-mark">M</div>
-    <div><div className="brand-name">MMS <span>STUDIO</span></div><div className="brand-byline">A KUKIRIZA TRUST CREATIVE WORKSPACE</div></div>
-  </div>;
 }
 
 function AuthScreen() {
@@ -69,7 +69,7 @@ function AuthScreen() {
     setBusy(true); setMessage(""); setError("");
     try {
       if (mode === "signup") {
-        if (!accepted) throw new Error("Please agree to the Terms and acknowledge the Privacy Policy before creating an account.");
+        if (!accepted) throw new Error("Please acknowledge the Terms and Privacy Policy before creating an account.");
         if (password.length < 12) throw new Error("Use a password with at least 12 characters.");
         const { data, error: authError } = await supabase.auth.signUp({
           email,
@@ -140,15 +140,72 @@ function AuthScreen() {
           {mode === "signup" && <label>Display name<input value={name} onChange={e=>setName(e.target.value)} required autoComplete="name" placeholder="Your name"/></label>}
           <label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="email" placeholder="you@example.com"/></label>
           {mode !== "reset" && <label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={mode === "signup" ? 12 : 1} autoComplete={mode === "signup" ? "new-password" : "current-password"} placeholder={mode === "signup" ? "At least 12 characters" : "Your password"}/></label>}
-          {mode === "signup" && <label className="legal-check"><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)}/><span>I agree to the <a href="/legal/terms.html" target="_blank">Terms</a>, acknowledge the <a href="/legal/privacy.html" target="_blank">Privacy Policy</a>, and confirm that I meet the minimum age for this Service and any connected platform. Where the law requires parent/guardian authorization, it has been obtained.</span></label>}
+          {mode === "signup" && <label className="legal-check"><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)}/><span>I acknowledge the <a href="/legal/terms.html" target="_blank">Terms draft</a> and <a href="/legal/privacy.html" target="_blank">Privacy Policy draft</a>, and confirm I meet the minimum age for this Service and any connected platform. Where the law requires parent/guardian authorization, it has been obtained.</span></label>}
           <button className="button primary full" disabled={busy}>{busy ? "Please wait…" : mode === "signup" ? "Create account" : mode === "reset" ? "Send recovery link" : "Sign in"} <span>→</span></button>
         </form>
         {mode === "login" && <><div className="separator"><span>OR CONTINUE WITH</span></div><button className="button google full" onClick={googleLogin} disabled={busy}><b>G</b> Continue with Google</button><button className="text-button forgot" onClick={()=>{setMode("reset");setMessage("");setError("");}}>Forgot password?</button></>}
         <div className="auth-switch">{mode === "signup" ? <>Already have an account? <button onClick={()=>setMode("login")}>Sign in</button></> : mode === "reset" ? <>Remembered it? <button onClick={()=>setMode("login")}>Back to sign in</button></> : <>New to MMS Studio? <button onClick={()=>{setMode("signup");setMessage("");setError("");}}>Create an account</button></>}</div>
+        <p className="auth-draft-warning">Private development preview. Legal documents are drafts and must be approved before public registration.</p>
       </div>
       <div className="auth-legal"><a href="/legal/privacy.html">Privacy</a><a href="/legal/terms.html">Terms</a><span>© Kukiriza Trust</span></div>
     </section>
   </main>;
+}
+
+function PasswordRecoveryScreen({onDone}:{onDone:()=>void}) {
+  const [password,setPassword] = useState("");
+  const [confirm,setConfirm] = useState("");
+  const [busy,setBusy] = useState(false);
+  const [error,setError] = useState("");
+  const [message,setMessage] = useState("");
+  async function submit(event:FormEvent) {
+    event.preventDefault();
+    if(!supabase) return;
+    if(password.length<12){setError("Use a password with at least 12 characters.");return;}
+    if(password!==confirm){setError("The passwords do not match.");return;}
+    setBusy(true);setError("");setMessage("");
+    const {error:updateError}=await supabase.auth.updateUser({password});
+    if(updateError){setError(updateError.message);setBusy(false);return;}
+    setMessage("Password updated. Please sign in again.");
+    await supabase.auth.signOut();
+    setBusy(false);
+    onDone();
+  }
+  return <main className="setup-shell"><div className="setup-card">
+    <Brand/><div className="eyebrow">ACCOUNT RECOVERY</div><h1>Choose a new password.</h1>
+    <p className="muted">Use at least 12 characters and avoid reusing a password from another account.</p>
+    {error&&<div className="notice error">{error}</div>}{message&&<div className="notice success">{message}</div>}
+    <form className="auth-form" onSubmit={submit}>
+      <label>New password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} minLength={12} required autoComplete="new-password"/></label>
+      <label>Confirm new password<input type="password" value={confirm} onChange={e=>setConfirm(e.target.value)} minLength={12} required autoComplete="new-password"/></label>
+      <button className="button primary full" disabled={busy}>{busy?"Updating…":"Update password"}</button>
+    </form>
+  </div></main>;
+}
+
+function LegalGate({user,onAccepted}:{user:User;onAccepted:()=>void}) {
+  const [checked,setChecked]=useState(false);
+  const [busy,setBusy]=useState(false);
+  const [error,setError]=useState("");
+  async function accept() {
+    if(!supabase||!checked)return;
+    setBusy(true);setError("");
+    const {error:insertError}=await supabase.from("legal_acceptances").insert({
+      user_id:user.id,terms_version:LEGAL_VERSION,privacy_version:LEGAL_VERSION,
+    });
+    if(insertError){setError(insertError.message);setBusy(false);return;}
+    onAccepted();
+  }
+  return <main className="setup-shell"><div className="setup-card">
+    <Brand/><div className="eyebrow">WORKSPACE ACCESS</div><h1>Review the workspace policies.</h1>
+    <p className="muted">This private preview requires a record of the current policy versions before opening the workspace.</p>
+    <div className="notice">The Terms and Privacy documents are development drafts with placeholders. They are <b>not approved for public launch</b>. Do not invite external users or publish the site until the documents have been reviewed and finalized.</div>
+    <p><a href="/legal/terms.html" target="_blank">Read Terms draft ↗</a></p>
+    <p><a href="/legal/privacy.html" target="_blank">Read Privacy Policy draft ↗</a></p>
+    <label className="legal-check"><input type="checkbox" checked={checked} onChange={e=>setChecked(e.target.checked)}/><span>I have reviewed the draft documents and understand this is a private development workspace, not a public launch.</span></label>
+    {error&&<div className="notice error">{error}</div>}
+    <button className="button primary full" disabled={!checked||busy} onClick={accept}>{busy?"Saving…":"Continue to workspace →"}</button>
+  </div></main>;
 }
 
 function Dashboard({ user, onSignOut }: { user: User; onSignOut: () => void }) {
@@ -165,21 +222,27 @@ function Dashboard({ user, onSignOut }: { user: User; onSignOut: () => void }) {
     let alive = true;
     async function load() {
       if (!supabase) return;
-      const { data, error } = await supabase.from("workspace_members")
-        .select("role, workspaces(name)")
-        .eq("user_id", user.id)
-        .limit(1)
-        .maybeSingle();
-      if (!alive) return;
-      if (!error && data) {
-        setRole(data.role);
-        const joined = data.workspaces as unknown as {name?: string} | null;
-        if (joined?.name) setWorkspace(joined.name);
-        const { count: social } = await supabase.from("social_connections").select("*", {count:"exact",head:true}).eq("workspace_id", (data as any).workspace_id ?? "");
-        const { count: stories } = await supabase.from("stories").select("*", {count:"exact",head:true}).eq("workspace_id", (data as any).workspace_id ?? "");
-        if (alive) { setConnectedCount(social ?? 0); setStoryCount(stories ?? 0); }
+      try {
+        const { data, error } = await supabase.from("workspace_members")
+          .select("workspace_id, role, workspaces(name)")
+          .eq("user_id", user.id)
+          .limit(1)
+          .maybeSingle();
+        if (!alive) return;
+        if (!error && data) {
+          setRole(data.role);
+          const joined = data.workspaces as unknown as {name?: string} | null;
+          if (joined?.name) setWorkspace(joined.name);
+          const workspaceId = data.workspace_id as string;
+          const [{ count: social }, { count: stories }] = await Promise.all([
+            supabase.from("social_connections").select("*", {count:"exact",head:true}).eq("workspace_id", workspaceId),
+            supabase.from("stories").select("*", {count:"exact",head:true}).eq("workspace_id", workspaceId),
+          ]);
+          if (alive) { setConnectedCount(social ?? 0); setStoryCount(stories ?? 0); }
+        }
+      } finally {
+        if (alive) setLoadingWorkspace(false);
       }
-      if (alive) setLoadingWorkspace(false);
     }
     void load();
     return () => { alive = false; };
@@ -219,11 +282,11 @@ function Dashboard({ user, onSignOut }: { user: User; onSignOut: () => void }) {
       <header className="topbar"><div className="breadcrumb">MMS STUDIO <span>/</span> {active.toUpperCase()}</div><div className="top-actions"><button className="icon-button" onClick={()=>setDark(v=>!v)} title="Toggle theme">{dark?"☼":"☾"}</button><div className="top-avatar">{firstName.slice(0,1).toUpperCase()}</div></div></header>
       <div className="page-content">
         {active==="Overview" ? <>
-          <div className="welcome-row"><div><div className="eyebrow">MONDAY, 21 DECEMBER 2026</div><h1>Good evening, {firstName}.</h1><p className="muted">Your stories, studio and channels — all in one place.</p></div><div className="welcome-actions"><button className="button secondary" onClick={()=>setActive("Story Workshop")}>＋ New story</button><button className="button primary" onClick={()=>setActive("Social Command")}>Create a post <span>→</span></button></div></div>
+          <div className="welcome-row"><div><div className="eyebrow">YOUR CREATIVE WORKSPACE</div><h1>Welcome back, {firstName}.</h1><p className="muted">Your stories, studio and channels — all in one place.</p></div><div className="welcome-actions"><button className="button secondary" onClick={()=>setActive("Story Workshop")}>＋ New story</button><button className="button primary" onClick={()=>setActive("Social Command")}>Create a post <span>→</span></button></div></div>
           <div className="hero-card"><div className="hero-content"><div className="eyebrow light">THE KUKIRIZA TRUST STORY STUDIO</div><h2>Stories carry<br/><em>our memory forward.</em></h2><p>Build worlds. Make something meaningful. Share it with the world.</p><button className="hero-link" onClick={()=>setActive("Story Workshop")}>Open Story Workshop <span>↗</span></button></div><div className="hero-symbol"><div className="ring ring-one"/><div className="ring ring-two"/><div className="tree-mark">✳</div></div></div>
           <div className="section-heading"><div><h3>Your workspace</h3><p className="muted">A live snapshot — connected data appears as you set up each module.</p></div><span className="live-pill"><i/> WORKSPACE</span></div>
           <div className="stats-grid">
-            <div className="stat-card"><div className="stat-head"><span>Connected channels</span><span>◎</span></div><div className="stat-number">{connectedCount===null?"—":connectedCount}</div><small>{connectedCount===null?"No provider data yet":"Accounts in this workspace"}</small></div>
+            <div className="stat-card"><div className="stat-head"><span>Connected channels</span><span>◎</span></div><div className="stat-number">{connectedCount===null?"—":connectedCount}</div><small>{connectedCount===null?"No provider data yet":"Connection records in this workspace"}</small></div>
             <div className="stat-card"><div className="stat-head"><span>Stories in library</span><span>▤</span></div><div className="stat-number">{storyCount===null?"—":storyCount}</div><small>{storyCount===null?"Story module not configured":"Saved story records"}</small></div>
             <div className="stat-card"><div className="stat-head"><span>Scheduled posts</span><span>◷</span></div><div className="stat-number">—</div><small>Connect a publishing provider</small></div>
             <div className="stat-card"><div className="stat-head"><span>Performance</span><span>⌁</span></div><div className="stat-number">—</div><small>Awaiting channel analytics</small></div>
@@ -253,15 +316,39 @@ function ModulePage({title,details,onBack}:{title:Tab;details:{intro:string;stat
 export default function App() {
   const [session,setSession] = useState<Session|null>(null);
   const [loading,setLoading] = useState(true);
+  const [recoveryMode,setRecoveryMode] = useState(false);
+  const [legalStatus,setLegalStatus] = useState<"checking"|"accepted"|"needs">("checking");
   useEffect(()=>{
     if(!supabase){setLoading(false);return;}
     let mounted = true;
     void supabase.auth.getSession().then(({data})=>{if(mounted){setSession(data.session);setLoading(false);}});
-    const {data:{subscription}} = supabase.auth.onAuthStateChange((_event,next)=>{if(mounted)setSession(next);});
+    const {data:{subscription}} = supabase.auth.onAuthStateChange((event,next)=>{
+      if(mounted){
+        setSession(next);
+        if(event==="PASSWORD_RECOVERY")setRecoveryMode(true);
+        if(event==="SIGNED_OUT")setLegalStatus("checking");
+      }
+    });
     return ()=>{mounted=false;subscription.unsubscribe();};
   },[]);
+  useEffect(()=>{
+    if(!supabase||!session?.user.id){setLegalStatus("checking");return;}
+    let mounted=true;
+    setLegalStatus("checking");
+    void supabase.from("legal_acceptances").select("id")
+      .eq("user_id",session.user.id).eq("terms_version",LEGAL_VERSION)
+      .eq("privacy_version",LEGAL_VERSION).limit(1).maybeSingle()
+      .then(({data,error})=>{if(mounted)setLegalStatus(!error&&data?"accepted":"needs");});
+    return ()=>{mounted=false;};
+  },[session?.user.id]);
   async function signOut(){await supabase?.auth.signOut();}
   if(!supabase) return <SetupScreen/>;
   if(loading) return <div className="loading-screen"><div className="brand-mark">M</div><span>Opening your studio…</span></div>;
-  return session?.user ? <Dashboard user={session.user} onSignOut={signOut}/> : <AuthScreen/>;
+  if(recoveryMode) return <PasswordRecoveryScreen onDone={()=>setRecoveryMode(false)}/>;
+  if(session?.user){
+    if(legalStatus==="checking")return <div className="loading-screen"><div className="brand-mark">M</div><span>Checking workspace policies…</span></div>;
+    if(legalStatus==="needs")return <LegalGate user={session.user} onAccepted={()=>setLegalStatus("accepted")}/>;
+    return <Dashboard user={session.user} onSignOut={signOut}/>;
+  }
+  return <AuthScreen/>;
 }
