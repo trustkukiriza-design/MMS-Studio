@@ -1,0 +1,12 @@
+{
+  "name": "MMS Studio",
+  "short_name": "MMS Studio",
+  "description": "Storytelling, production and social publishing by Kukiriza Trust.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f6f5ef",
+  "theme_color": "#183b2c",
+  "icons": [
+    { "src": "/mms-mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
