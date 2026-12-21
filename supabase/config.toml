@@ -1,0 +1,4 @@
+# Social Connect authenticates the caller inside the function via Supabase Auth.
+# JWT verification is performed explicitly in code so CORS preflight requests work.
+[functions.social-command]
+verify_jwt = false
