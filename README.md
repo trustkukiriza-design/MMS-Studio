@@ -28,8 +28,9 @@ Research provenance and citations, cultural review, character/timeline continuit
 2. Apply `supabase/migrations/0001_initial_schema.sql`, then `0002_legal_acceptance_insert.sql`.
 3. Configure the Supabase URL and public anon/publishable key in `web/.env.local`. The service-role key is never put in browser code.
 4. Finalize the legal documents with a qualified Ugandan lawyer. They are explicitly **drafts**, not legal advice or public-use agreements. Keep payment collection disabled.
-5. Only after approval, store the Upload-Post API key as a Supabase Edge Function secret; configure allowed origin and public app URL; deploy `social-command`; enable it for a controlled test.
-6. Connect each account through its platform's own authorization page and review the requested permissions. Platform minimum ages, app review, business/creator-account and plan requirements still apply.
+5. Review the Uganda-specific privacy checklist, including PDPO registration and data-protection officer questions, before processing real user data.
+6. Only after approval, store the Upload-Post API key as a Supabase Edge Function secret; configure allowed origin and public app URL; deploy `social-command`; enable it for a controlled test.
+7. Connect each account through its platform's own authorization page and review the requested permissions. Platform minimum ages, app review, business/creator-account and plan requirements still apply.
 
 ## Social networks and provider limits
 
@@ -39,7 +40,7 @@ MMS does not claim universal social-network support. Direct official APIs can be
 
 ## Connected tools and separate authorizations
 
-The ChatGPT-side connections observed include GitHub, Upload-Post, Google Drive, Notion, Gmail and Supabase. Canva, HeyGen and Higgsfield are available as creative-tool surfaces; Composio can orchestrate supported app workflows. Google Sheets, Telegram, Airtable and Hugging Face were not confirmed active in the latest connection inventory. These ChatGPT connections are not automatically credentials accessible by a separate MMS deployment. MMS requires its own allowed API/OAuth setup and user consent.
+The ChatGPT-side connections observed include GitHub, Upload-Post, Google Drive, Google Super App, Notion, Gmail and Supabase. Canva, HeyGen and Higgsfield are available as creative-tool surfaces; Composio can orchestrate supported app workflows. Telegram, Airtable and Hugging Face were not confirmed active in the latest connection inventory. These ChatGPT connections are not automatically credentials accessible by a separate MMS deployment. MMS requires its own allowed API/OAuth setup and user consent.
 
 ## Repository layout
 
@@ -63,9 +64,11 @@ The ChatGPT-side connections observed include GitHub, Upload-Post, Google Drive,
 - [Product vision](docs/PRODUCT_VISION.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Social and app integrations](docs/INTEGRATIONS.md)
+- [Connected plugin catalogue](docs/PLUGIN_CATALOG.md)
 - [Authentication and security](docs/SECURITY.md)
 - [Supabase setup](docs/SUPABASE_SETUP.md)
 - [Launch checklist](docs/LAUNCH_CHECKLIST.md)
+- [Uganda privacy compliance checklist](docs/UGANDA_PRIVACY_COMPLIANCE.md)
 - [Privacy Policy draft](docs/legal/PRIVACY_POLICY_DRAFT.md)
 - [Terms of Service draft](docs/legal/TERMS_OF_SERVICE_DRAFT.md)
 - [Cookie Policy draft](docs/legal/COOKIE_POLICY_DRAFT.md)
