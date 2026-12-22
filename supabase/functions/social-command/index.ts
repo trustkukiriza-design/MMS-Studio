@@ -18,9 +18,9 @@ function response(body: unknown, status: number, headers: Record<string,string>)
 
 Deno.serve(async (req: Request) => {
   const origin=req.headers.get("origin") ?? "";
-  const allowedOrigin=Deno.env.get("MMS_ALLOWED_ORIGIN") ?? "";
-  if(!allowedOrigin || origin!==allowedOrigin) return new Response("Origin not allowed",{status:403});
-  const headers=corsHeaders(origin,allowedOrigin);
+  const allowedOrigins=(Deno.env.get("MMS_ALLOWED_ORIGIN") ?? "").split(",").map(value=>value.trim()).filter(Boolean);
+  if(!origin || !allowedOrigins.includes(origin)) return new Response("Origin not allowed",{status:403});
+  const headers=corsHeaders(origin,origin);
   if(req.method==="OPTIONS") return new Response("ok",{headers});
   if(req.method!=="POST") return response({error:"method_not_allowed"},405,headers);
 
