@@ -344,13 +344,14 @@ export default function App() {
     return ()=>{mounted=false;subscription.unsubscribe();};
   },[]);
   useEffect(()=>{
-    if(!supabase || !Capacitor.isNativePlatform()) return;
+    const client=supabase;
+    if(!client || !Capacitor.isNativePlatform()) return;
     let mounted=true;
     let handle: { remove: () => Promise<void> } | undefined;
     const processUrl=async(url:string)=>{
       if(!url.startsWith(NATIVE_AUTH_CALLBACK)) return;
       try { await Browser.close(); } catch { /* Browser may already be closed. */ }
-      const {error}=await supabase.auth.exchangeCodeForSession(url);
+      const {error}=await client.auth.exchangeCodeForSession(url);
       if(error) console.error("MMS auth callback failed",error.message);
       if(url.includes("type=recovery")) setRecoveryMode(true);
     };
