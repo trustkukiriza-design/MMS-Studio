@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { supabase } from "../lib/supabase";
+import { Capacitor } from "@capacitor/core";
+import { Browser } from "@capacitor/browser";
 import "./IntegrationsPage.css";
 
 type Platform = { id: string; label: string; group: "publishing" | "community" | "messaging"; note?: string };
@@ -70,7 +72,8 @@ export default function IntegrationsPage({workspaceId,title}:{workspaceId:string
     if(typeof data?.access_url!=="string"||!data.access_url.startsWith("https://")){
       setError("The connection provider did not return a valid secure authorization link.");return;
     }
-    window.location.assign(data.access_url);
+    if(Capacitor.isNativePlatform()) await Browser.open({url:data.access_url});
+    else window.location.assign(data.access_url);
   }
 
   function toggle(id:string){setSelected(current=>current.includes(id)?current.filter(p=>p!==id):[...current,id]);}
