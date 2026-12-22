@@ -223,7 +223,8 @@ function Dashboard({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   const [loadingWorkspace, setLoadingWorkspace] = useState(true);
   const [connectedCount, setConnectedCount] = useState<number | null>(null);
   const [storyCount, setStoryCount] = useState<number | null>(null);
-  const [dark, setDark] = useState(false);
+  const [dark, setDark] = useState(() => { try { return localStorage.getItem("mms-theme") === "dark"; } catch { return false; } });
+  useEffect(() => { try { localStorage.setItem("mms-theme", dark ? "dark" : "light"); } catch { /* Theme preference remains available for this session. */ } }, [dark]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const firstName = useMemo(() => user.user_metadata?.full_name?.split(" ")[0] || user.email?.split("@")[0] || "Creator", [user]);
 
@@ -290,7 +291,7 @@ function Dashboard({ user, onSignOut }: { user: User; onSignOut: () => void }) {
     </aside>
     <main className="main-panel">
       <header className="topbar"><div className="breadcrumb">MMS STUDIO <span>/</span> {active.toUpperCase()}</div><div className="top-actions"><button className="icon-button" onClick={()=>setDark(v=>!v)} title="Toggle theme" aria-label="Toggle theme">{dark?"☼":"☾"}</button><div className="top-avatar">{firstName.slice(0,1).toUpperCase()}</div></div></header>
-      <div className="page-content">
+      <div className="page-content" key={active}>
         {active==="Overview" ? <>
           <div className="welcome-row"><div><div className="eyebrow">YOUR CREATIVE WORKSPACE</div><h1>Welcome back, {firstName}.</h1><p className="muted">Your stories, studio and channels — all in one place.</p></div><div className="welcome-actions"><button className="button secondary" onClick={()=>setActive("Story Workshop")}>＋ New story</button><button className="button primary" onClick={()=>setActive("Social Command")}>Create a post <span>→</span></button></div></div>
           <div className="hero-card"><div className="hero-content"><div className="eyebrow light">THE KUKIRIZA TRUST STORY STUDIO</div><h2>Stories carry<br/><em>our memory forward.</em></h2><p>Build worlds. Make something meaningful. Share it with the world.</p><button className="hero-link" onClick={()=>setActive("Story Workshop")}>Open Story Workshop <span>↗</span></button></div><div className="hero-symbol"><div className="ring ring-one"/><div className="ring ring-two"/><div className="tree-mark">✳</div></div></div>
