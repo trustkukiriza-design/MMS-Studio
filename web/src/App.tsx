@@ -6,6 +6,7 @@ import type { Session, User } from "@supabase/supabase-js";
 import { LEGAL_VERSION, supabase } from "./lib/supabase";
 import { authRedirectUrl, NATIVE_AUTH_CALLBACK } from "./lib/native";
 import IntegrationsPage from "./components/IntegrationsPage";
+import StoryStudio from "./components/StoryStudio";
 
 type AuthMode = "login" | "signup" | "reset";
 type Tab = "Overview" | "Story Workshop" | "Story Library" | "Story Bible" | "Production" | "Asset Vault" | "Video Vault" | "Social Command" | "Unified Inbox" | "Calendar" | "Campaigns" | "Analytics" | "Revenue" | "Team" | "Integrations" | "Settings";
@@ -52,7 +53,6 @@ function SetupScreen() {
 
 function AuthScreen() {
   const [mode, setMode] = useState<AuthMode>("login");
-  const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [accepted, setAccepted] = useState(false);
@@ -74,7 +74,6 @@ function AuthScreen() {
           options: {
             emailRedirectTo: authRedirectUrl(),
             data: {
-              full_name: name.trim(),
               accepted_terms_version: LEGAL_VERSION,
               accepted_privacy_version: LEGAL_VERSION,
               accepted_legal_at: new Date().toISOString(),
@@ -118,9 +117,10 @@ function AuthScreen() {
     }
   }
 
-  const title = mode === "signup" ? "Create your workspace" : mode === "reset" ? "Reset your password" : "Welcome back";
-  return <main className="auth-shell">
-    <section className="auth-art">
+  const googleEnabled = import.meta.env.VITE_GOOGLE_OAUTH_ENABLED === "true";
+  const title = mode === "signup" ? "Create your account" : mode === "reset" ? "Reset your password" : "Welcome back";
+  return <main className={mode === "signup" ? "auth-shell signup-shell" : "auth-shell"}>
+    <section className={mode === "signup" ? "auth-art signup-art" : "auth-art"}>
       <div className="art-grain" />
       <Brand />
       <div className="art-copy">
@@ -130,24 +130,25 @@ function AuthScreen() {
       </div>
       <div className="art-footer"><span>ROOTED IN STORY.</span><span>BUILT FOR WHAT'S NEXT.</span></div>
     </section>
-    <section className="auth-panel">
+    <section className={mode === "signup" ? "auth-panel signup-panel" : "auth-panel"}>
+      {mode === "signup" && <div className="signup-brand"><Brand/></div>}
       <div className="auth-top"><span className="tiny">KUKIRIZA TRUST · CREATOR WORKSPACE</span><span className="secure"><i /> SECURE ACCESS</span></div>
       <div className="auth-form-wrap">
         <div className="eyebrow">{mode === "signup" ? "START YOUR STORY" : mode === "reset" ? "ACCOUNT RECOVERY" : "YOUR STUDIO AWAITS"}</div>
         <h2>{title}</h2>
-        <p className="muted">{mode === "signup" ? "Set up your account to create or join a workspace." : mode === "reset" ? "We'll send a recovery link to your email address." : "Sign in to continue creating."}</p>
+        <p className="muted">{mode === "signup" ? "Start with the essentials. You can add your profile details later." : mode === "reset" ? "We'll send a recovery link to your email address." : "Sign in to continue creating."}</p>
         {message && <div className="notice success" role="status">{message}</div>}
         {error && <div className="notice error" role="alert">{error}</div>}
         <form onSubmit={submit} className="auth-form">
-          {mode === "signup" && <label>Display name<input value={name} onChange={e=>setName(e.target.value)} required autoComplete="name" placeholder="Your name"/></label>}
           <label>Email address<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="email" placeholder="you@example.com"/></label>
-          {mode !== "reset" && <label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={mode === "signup" ? 12 : 1} autoComplete={mode === "signup" ? "new-password" : "current-password"} placeholder={mode === "signup" ? "At least 12 characters" : "Your password"}/></label>}
-          {mode === "signup" && <label className="legal-check"><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)}/><span>I acknowledge the <a href="/legal/terms.html" target="_blank">Terms draft</a> and <a href="/legal/privacy.html" target="_blank">Privacy Policy draft</a>, and confirm I meet the minimum age for this Service and any connected platform. Where the law requires parent/guardian authorization, it has been obtained.</span></label>}
+          {mode !== "reset" && <label>Password<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={mode === "signup" ? 12 : 1} autoComplete={mode === "signup" ? "new-password" : "current-password"} placeholder={mode === "signup" ? "12 characters or more" : "Your password"}/></label>}
+          {mode === "signup" && <label className="legal-check"><input type="checkbox" checked={accepted} onChange={e=>setAccepted(e.target.checked)}/><span>I agree to the <a href="/legal/terms.html" target="_blank" rel="noreferrer">Terms</a> and <a href="/legal/privacy.html" target="_blank" rel="noreferrer">Privacy Policy</a>.</span></label>}
           <button className="button primary full" disabled={busy}>{busy ? "Please wait…" : mode === "signup" ? "Create account" : mode === "reset" ? "Send recovery link" : "Sign in"} <span>→</span></button>
         </form>
-        {mode === "login" && <><div className="separator"><span>OR CONTINUE WITH</span></div><button className="button google full" onClick={googleLogin} disabled={busy}><b>G</b> Continue with Google</button><button className="text-button forgot" onClick={()=>{setMode("reset");setMessage("");setError("");}}>Forgot password?</button></>}
+        {mode === "signup" && <p className="auth-eligibility-note">Private preview only. Age, guardian/organization authorization and each platform’s own eligibility rules still apply. This checkbox does not replace required authorization.</p>}
+        {mode === "login" && <>{googleEnabled && <><div className="separator"><span>OR CONTINUE WITH</span></div><button type="button" className="button google full" onClick={googleLogin} disabled={busy}><img src="https://developers.google.com/identity/images/g-logo.png" alt=""/> Continue with Google</button></>}<button className="text-button forgot" onClick={()=>{setMode("reset");setMessage("");setError("");}}>Forgot password?</button></>}
         <div className="auth-switch">{mode === "signup" ? <>Already have an account? <button onClick={()=>setMode("login")}>Sign in</button></> : mode === "reset" ? <>Remembered it? <button onClick={()=>setMode("login")}>Back to sign in</button></> : <>New to MMS Studio? <button onClick={()=>{setMode("signup");setMessage("");setError("");}}>Create an account</button></>}</div>
-        <p className="auth-draft-warning">Private development preview. Legal documents are drafts and must be approved before public registration.</p>
+        <p className="auth-draft-warning">Private preview · policy documents are still drafts.</p>
       </div>
       <div className="auth-legal"><a href="/legal/privacy.html">Privacy</a><a href="/legal/terms.html">Terms</a><span>© Kukiriza Trust</span></div>
     </section>
@@ -299,7 +300,7 @@ function Dashboard({ user, onSignOut }: { user: User; onSignOut: () => void }) {
           <div className="section-heading"><div><h3>Make your next move</h3><p className="muted">Start with the heart of MMS, then bring your channels online.</p></div></div>
           <div className="quick-grid"><button onClick={()=>setActive("Story Workshop")}><span className="quick-icon">✎</span><b>Shape a story</b><small>Develop an idea, outline or episode.</small><span className="quick-arrow">↗</span></button><button onClick={()=>setActive("Production")}><span className="quick-icon">◉</span><b>Start production</b><small>Plan narration, scenes and visuals.</small><span className="quick-arrow">↗</span></button><button onClick={()=>setActive("Social Command")}><span className="quick-icon">◎</span><b>Connect a channel</b><small>Bring your publishing accounts in.</small><span className="quick-arrow">↗</span></button></div>
           <div className="setup-banner"><div className="banner-icon">✦</div><div><b>First-time setup</b><p>Connect your workspace, confirm your security settings and link the first social account.</p></div><button className="button secondary" onClick={()=>setActive("Integrations")}>Setup integrations →</button></div>
-        </> : (active === "Integrations" || active === "Social Command") ? <IntegrationsPage workspaceId={workspaceId} title={active} /> : <ModulePage title={active} details={modules[active]} onBack={()=>setActive("Overview")}/> }
+        </> : (active === "Story Workshop" || active === "Story Library" || active === "Story Bible" || active === "Production") ? <StoryStudio workspaceId={workspaceId} userId={user.id} title={active} onNavigate={tab=>setActive(tab)} /> : (active === "Integrations" || active === "Social Command") ? <IntegrationsPage workspaceId={workspaceId} title={active} /> : <ModulePage title={active} details={modules[active]} onBack={()=>setActive("Overview")}/> }
         {loadingWorkspace && <div className="loading-line">Loading workspace…</div>}
       </div>
       <footer className="main-footer"><span>© 2026 KUKIRIZA TRUST · MMS STUDIO</span><span>BUILT AROUND STORIES THAT MATTER</span></footer>
