@@ -29,6 +29,8 @@ const nav: { label: Tab; icon: string; group: string }[] = [
   { label: "Settings", icon: "⚙", group: "MANAGE" },
 ];
 
+const mobilePrimary: Tab[] = ["Overview", "Story Workshop", "Production", "Social Command"];
+
 function Brand() {
   return <div className="brand-lockup">
     <div className="brand-mark">M</div>
@@ -40,20 +42,10 @@ function SetupScreen() {
   return <main className="setup-shell">
     <div className="setup-card">
       <Brand />
-      <div className="eyebrow">ONE LAST CONNECTION</div>
-      <h1>Your studio is ready for its identity layer.</h1>
-      <p className="muted">MMS Studio's secure sign-in needs an active Supabase project. The source code is prepared, but the project URL and public anon key have not been configured for this app.</p>
-      <ol className="setup-steps">
-        <li>Create or select an active Supabase project.</li>
-        <li>Run <code>supabase/migrations/0001_initial_schema.sql</code> in its SQL Editor.</li>
-        <li>Copy the project URL and anon/publishable key into <code>web/.env.local</code>.</li>
-        <li>Set the Auth site URL and callback allow-list, then enable email confirmation.</li>
-      </ol>
-      <div className="setup-actions">
-        <a className="button primary" href="https://supabase.com/dashboard" target="_blank" rel="noreferrer">Open Supabase ↗</a>
-        <a className="button secondary" href="https://github.com/trustkukiriza-design/MMS-Studio" target="_blank" rel="noreferrer">View project on GitHub ↗</a>
-      </div>
-      <p className="tiny">Never paste a service-role key or social API secret into this browser app.</p>
+      <div className="eyebrow">WORKSPACE CONNECTION</div>
+      <h1>Your studio is getting ready.</h1>
+      <p className="muted">MMS Studio can't reach its workspace service right now. Please try again later or contact the Kukiriza Trust workspace administrator. You do not need to change any technical settings here.</p>
+      <div className="notice">Your account and workspace data are protected. If this message continues, the studio team will need to check the service connection.</div>
     </div>
   </main>;
 }
@@ -227,6 +219,7 @@ function Dashboard({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   const [connectedCount, setConnectedCount] = useState<number | null>(null);
   const [storyCount, setStoryCount] = useState<number | null>(null);
   const [dark, setDark] = useState(false);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const firstName = useMemo(() => user.user_metadata?.full_name?.split(" ")[0] || user.email?.split("@")[0] || "Creator", [user]);
 
   useEffect(() => {
@@ -285,13 +278,13 @@ function Dashboard({ user, onSignOut }: { user: User; onSignOut: () => void }) {
       <nav className="side-nav">
         {["WORKSPACE","STORY WORLD","STUDIO","PUBLISHING","INTELLIGENCE","MANAGE"].map(group=><div className="nav-group" key={group}>
           <div className="nav-group-title">{group}</div>
-          {nav.filter(n=>n.group===group).map(item=><button key={item.label} className={active===item.label?"nav-item active":"nav-item"} onClick={()=>setActive(item.label)}><span className="nav-icon">{item.icon}</span>{item.label}{item.label==="Integrations"&&<i className="nav-dot"/>}</button>)}
+          {nav.filter(n=>n.group===group).map(item=><button key={item.label} aria-current={active===item.label?"page":undefined} aria-label={item.label} className={active===item.label?"nav-item active":"nav-item"} onClick={()=>setActive(item.label)}><span className="nav-icon">{item.icon}</span>{item.label}{item.label==="Integrations"&&<i className="nav-dot"/>}</button>)}
         </div>)}
       </nav>
-      <div className="sidebar-bottom"><div className="help-card"><b>Need a hand?</b><p>Explore the studio guide and release notes.</p><a href="https://github.com/trustkukiriza-design/MMS-Studio" target="_blank" rel="noreferrer">Open project docs ↗</a></div><button className="user-row" onClick={onSignOut}><div className="user-avatar">{firstName.slice(0,1).toUpperCase()}</div><div className="user-meta"><b>{firstName}</b><small>{user.email}</small></div><span title="Sign out">↗</span></button></div>
+      <div className="sidebar-bottom"><div className="help-card"><b>Need a hand?</b><p>For assistance, contact your Kukiriza Trust workspace administrator.</p></div><button className="user-row" onClick={onSignOut}><div className="user-avatar">{firstName.slice(0,1).toUpperCase()}</div><div className="user-meta"><b>{firstName}</b><small>{user.email}</small></div><span title="Sign out">↗</span></button></div>
     </aside>
     <main className="main-panel">
-      <header className="topbar"><div className="breadcrumb">MMS STUDIO <span>/</span> {active.toUpperCase()}</div><div className="top-actions"><button className="icon-button" onClick={()=>setDark(v=>!v)} title="Toggle theme">{dark?"☼":"☾"}</button><div className="top-avatar">{firstName.slice(0,1).toUpperCase()}</div></div></header>
+      <header className="topbar"><div className="breadcrumb">MMS STUDIO <span>/</span> {active.toUpperCase()}</div><div className="top-actions"><button className="icon-button" onClick={()=>setDark(v=>!v)} title="Toggle theme" aria-label="Toggle theme">{dark?"☼":"☾"}</button><div className="top-avatar">{firstName.slice(0,1).toUpperCase()}</div></div></header>
       <div className="page-content">
         {active==="Overview" ? <>
           <div className="welcome-row"><div><div className="eyebrow">YOUR CREATIVE WORKSPACE</div><h1>Welcome back, {firstName}.</h1><p className="muted">Your stories, studio and channels — all in one place.</p></div><div className="welcome-actions"><button className="button secondary" onClick={()=>setActive("Story Workshop")}>＋ New story</button><button className="button primary" onClick={()=>setActive("Social Command")}>Create a post <span>→</span></button></div></div>
@@ -311,6 +304,13 @@ function Dashboard({ user, onSignOut }: { user: User; onSignOut: () => void }) {
       </div>
       <footer className="main-footer"><span>© 2026 KUKIRIZA TRUST · MMS STUDIO</span><span>BUILT AROUND STORIES THAT MATTER</span></footer>
     </main>
+    <nav className="mobile-nav" aria-label="Primary navigation">
+      {nav.filter(item=>mobilePrimary.includes(item.label)).map(item=><button key={item.label} aria-current={active===item.label?"page":undefined} className={active===item.label?"mobile-nav-item active":"mobile-nav-item"} onClick={()=>{setActive(item.label);setMobileMenuOpen(false);}}><span>{item.icon}</span><small>{item.label==="Social Command"?"Social":item.label}</small></button>)}
+      <button className={!mobilePrimary.includes(active)?"mobile-nav-item active":"mobile-nav-item"} aria-expanded={mobileMenuOpen} aria-label="More sections" onClick={()=>setMobileMenuOpen(v=>!v)}><span>•••</span><small>More</small></button>
+    </nav>
+    {mobileMenuOpen && <div className="mobile-more-menu" role="group" aria-label="More studio sections">
+      {nav.filter(item=>!mobilePrimary.includes(item.label)).map(item=><button key={item.label} onClick={()=>{setActive(item.label);setMobileMenuOpen(false);}}><span>{item.icon}</span>{item.label}</button>)}
+    </div>}
   </div>;
 }
 
