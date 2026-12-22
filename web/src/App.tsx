@@ -126,6 +126,7 @@ function AuthScreen() {
   return <main className={mode === "signup" ? "auth-shell signup-shell" : "auth-shell"}>
     <section className={mode === "signup" ? "auth-art signup-art" : "auth-art"}>
       <div className="art-grain" />
+      <div className="pixel-scene" aria-hidden="true"><div className="pixel-orbit"/><div className="pixel-sprite"/><div className="pixel-glint pixel-glint-one"/><div className="pixel-glint pixel-glint-two"/></div>
       <Brand />
       <div className="art-copy">
         <div className="eyebrow light">STORIES THAT DESERVE TO BE REMEMBERED</div>
