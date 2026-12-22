@@ -312,3 +312,21 @@
  .auth-legal{padding-top:12px}
 }
 @media(prefers-reduced-motion:reduce){.pixel-scene:before,.pixel-sprite,.pixel-orbit,.pixel-glint,.auth-form-wrap{animation:none!important}}
+
+
+/* Episode production workflow */
+.episode-flow-banner{position:relative;overflow:hidden;display:grid;gap:14px;padding:26px 28px;margin:0 0 22px;border-radius:18px;background:linear-gradient(125deg,#173d32 0%,#244c3d 62%,#345744 100%);color:#f6f0e4;box-shadow:0 14px 32px rgba(25,48,38,.12)}
+.episode-flow-banner:after{content:"";position:absolute;right:-44px;top:-90px;width:230px;height:230px;border:1px solid rgba(220,194,137,.22);border-radius:50%;box-shadow:0 0 0 18px rgba(220,194,137,.035),0 0 0 38px rgba(220,194,137,.025);pointer-events:none}
+.episode-flow-banner h2{position:relative;z-index:1;margin:0;font-family:Georgia,serif;font-size:clamp(25px,3vw,36px);font-weight:500;letter-spacing:-.035em}
+.episode-flow-banner>p{position:relative;z-index:1;max-width:650px;margin:0;color:rgba(246,240,228,.78);font-size:13px;line-height:1.7}
+.episode-flow-steps{position:relative;z-index:1;display:flex;flex-wrap:wrap;gap:8px;margin-top:2px}
+.episode-flow-steps span{padding:7px 10px;border:1px solid rgba(226,205,159,.25);border-radius:999px;color:#f1dfb8;font-size:10px;letter-spacing:.035em}
+.episode-flow-note{position:relative;z-index:1;padding-top:12px;border-top:1px solid rgba(226,205,159,.18);color:rgba(246,240,228,.68);font-size:11px;line-height:1.6}
+.episode-open-script{display:inline-flex;align-items:center;width:max-content;margin-top:9px;padding:7px 10px;border:1px solid rgba(40,75,59,.22);border-radius:8px;background:rgba(40,75,59,.06);color:#315743;font:inherit;font-size:11px;font-weight:700;cursor:pointer}
+.episode-open-script:hover{background:rgba(40,75,59,.12)}
+.episode-progress{display:grid;gap:5px;min-width:112px;margin-top:12px}
+.episode-progress-track{height:5px;overflow:hidden;border-radius:99px;background:rgba(42,72,55,.12)}
+.episode-progress-track span{display:block;height:100%;border-radius:99px;background:#b18b4c;transition:width .45s ease}
+.episode-progress small{color:#7a7d70;font-size:9px;text-transform:capitalize}
+@media(max-width:760px){.episode-flow-banner{padding:21px 19px;border-radius:14px;gap:12px}.episode-flow-steps{gap:6px}.episode-flow-steps span{font-size:9px;padding:6px 8px}.episode-flow-note{font-size:10px}.episode-open-script{min-height:36px}}
+@media(prefers-reduced-motion:reduce){.episode-progress-track span{transition:none}}
