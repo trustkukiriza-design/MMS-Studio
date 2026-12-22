@@ -64,8 +64,8 @@ jobs:
                   '<data android:scheme="org.kukirizatrust.mmsstudio" android:host="auth" android:path="/callback" />',
                   '</intent-filter>'
               ]
-              deep_link = "\n".join("            " + line for line in lines) + "\n"
-              source, count = re.subn(r'(<intent-filter>\s*<action android:name="android.intent.action.MAIN")', lambda m: deep_link + m.group(1), source, count=1)
+              deep_link = chr(10).join("            " + line for line in lines) + chr(10)
+              source, count = re.subn(r'(?s)(<intent-filter>.*?<action android:name="android.intent.action.MAIN")', lambda m: deep_link + m.group(1), source, count=1)
               if count != 1:
                   raise SystemExit("Could not locate the launcher activity intent filter")
               path.write_text(source)
