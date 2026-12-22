@@ -8,6 +8,7 @@ import { authRedirectUrl, NATIVE_AUTH_CALLBACK } from "./lib/native";
 import IntegrationsPage from "./components/IntegrationsPage";
 import StoryStudio from "./components/StoryStudio";
 import AssetVault from "./components/AssetVault";
+import ContentCalendar from "./components/ContentCalendar";
 
 type AuthMode = "login" | "signup" | "reset";
 type Tab = "Overview" | "Story Workshop" | "Story Library" | "Story Bible" | "Production" | "Asset Vault" | "Video Vault" | "Social Command" | "Unified Inbox" | "Calendar" | "Campaigns" | "Analytics" | "Revenue" | "Team" | "Integrations" | "Settings";
@@ -301,7 +302,7 @@ function Dashboard({ user, onSignOut }: { user: User; onSignOut: () => void }) {
           <div className="section-heading"><div><h3>Make your next move</h3><p className="muted">Start with the heart of MMS, then bring your channels online.</p></div></div>
           <div className="quick-grid"><button onClick={()=>setActive("Story Workshop")}><span className="quick-icon">✎</span><b>Shape a story</b><small>Develop an idea, outline or episode.</small><span className="quick-arrow">↗</span></button><button onClick={()=>setActive("Production")}><span className="quick-icon">◉</span><b>Start production</b><small>Plan narration, scenes and visuals.</small><span className="quick-arrow">↗</span></button><button onClick={()=>setActive("Social Command")}><span className="quick-icon">◎</span><b>Connect a channel</b><small>Bring your publishing accounts in.</small><span className="quick-arrow">↗</span></button></div>
           <div className="setup-banner"><div className="banner-icon">✦</div><div><b>First-time setup</b><p>Connect your workspace, confirm your security settings and link the first social account.</p></div><button className="button secondary" onClick={()=>setActive("Integrations")}>Setup integrations →</button></div>
-        </> : (active === "Story Workshop" || active === "Story Library" || active === "Story Bible" || active === "Production") ? <StoryStudio workspaceId={workspaceId} userId={user.id} title={active} onNavigate={tab=>setActive(tab)} /> : (active === "Asset Vault" || active === "Video Vault") ? <AssetVault workspaceId={workspaceId} userId={user.id} title={active} /> : (active === "Integrations" || active === "Social Command") ? <IntegrationsPage workspaceId={workspaceId} title={active} /> : <ModulePage title={active} details={modules[active]} onBack={()=>setActive("Overview")}/> }
+        </> : (active === "Story Workshop" || active === "Story Library" || active === "Story Bible" || active === "Production") ? <StoryStudio workspaceId={workspaceId} userId={user.id} title={active} onNavigate={tab=>setActive(tab)} /> : (active === "Asset Vault" || active === "Video Vault") ? <AssetVault workspaceId={workspaceId} userId={user.id} title={active} /> : active === "Calendar" ? <ContentCalendar workspaceId={workspaceId} userId={user.id} /> : (active === "Integrations" || active === "Social Command") ? <IntegrationsPage workspaceId={workspaceId} title={active} /> : <ModulePage title={active} details={modules[active]} onBack={()=>setActive("Overview")}/> }
         {loadingWorkspace && <div className="loading-line">Loading workspace…</div>}
       </div>
       <footer className="main-footer"><span>© 2026 KUKIRIZA TRUST · MMS STUDIO</span><span>BUILT AROUND STORIES THAT MATTER</span></footer>
