@@ -278,33 +278,32 @@ function Dashboard({ user, onSignOut }: { user: User; onSignOut: () => void }) {
   };
 
   return <div className={dark ? "app-frame dark" : "app-frame"}>
-    <aside className="sidebar">
-      <div className="side-brand"><Brand/><button className="collapse-button" aria-label="Sidebar menu">⌘</button></div>
-      <div className="workspace-select"><div className="workspace-avatar">K</div><div className="workspace-meta"><b>{workspace}</b><small>{role.toUpperCase()} WORKSPACE</small></div><span>⌄</span></div>
-      <nav className="side-nav">
-        {["WORKSPACE","STORY WORLD","STUDIO","PUBLISHING","INTELLIGENCE","MANAGE"].map(group=><div className="nav-group" key={group}>
-          <div className="nav-group-title">{group}</div>
-          {nav.filter(n=>n.group===group).map(item=><button key={item.label} aria-current={active===item.label?"page":undefined} aria-label={item.label} className={active===item.label?"nav-item active":"nav-item"} onClick={()=>setActive(item.label)}><span className="nav-icon">{item.icon}</span>{item.label}{item.label==="Integrations"&&<i className="nav-dot"/>}</button>)}
-        </div>)}
-      </nav>
-      <div className="sidebar-bottom"><div className="help-card"><b>Need a hand?</b><p>For assistance, contact your Kukiriza Trust workspace administrator.</p></div><button className="user-row" onClick={onSignOut}><div className="user-avatar">{firstName.slice(0,1).toUpperCase()}</div><div className="user-meta"><b>{firstName}</b><small>{user.email}</small></div><span title="Sign out">↗</span></button></div>
-    </aside>
+    <header className="studio-masthead">
+      <div className="studio-brand"><Brand/><span className="studio-brand-note">CREATIVE OPERATIONS</span></div>
+      <div className="studio-head-right">
+        <div className="workspace-chip"><span className="workspace-avatar">K</span><span><b>{workspace}</b><small>{role.toUpperCase()} WORKSPACE</small></span><i>⌄</i></div>
+        <button className="icon-button" onClick={()=>setDark(v=>!v)} title="Toggle theme" aria-label="Toggle theme">{dark?"☼":"☾"}</button>
+        <button className="profile-chip" onClick={onSignOut} title="Sign out"><span className="top-avatar">{firstName.slice(0,1).toUpperCase()}</span><span className="profile-name">{firstName}</span><span>↗</span></button>
+      </div>
+    </header>
+    <nav className="studio-nav" aria-label="Studio navigation">
+      {nav.map((item,index)=><button key={item.label} title={item.label} aria-current={active===item.label?"page":undefined} className={active===item.label?"studio-nav-item active":"studio-nav-item"} onClick={()=>setActive(item.label)}>{index===0&&<span className="nav-section-mark">WORKSPACE</span>}<span className="studio-nav-icon">{item.icon}</span><span>{item.label}</span>{item.label==="Integrations"&&<i className="nav-dot"/>}</button>)}
+    </nav>
     <main className="main-panel">
-      <header className="topbar"><div className="breadcrumb">MMS STUDIO <span>/</span> {active.toUpperCase()}</div><div className="top-actions"><button className="icon-button" onClick={()=>setDark(v=>!v)} title="Toggle theme" aria-label="Toggle theme">{dark?"☼":"☾"}</button><div className="top-avatar">{firstName.slice(0,1).toUpperCase()}</div></div></header>
-      <div className="page-content" key={active}>
+      <div className="page-content studio-content" key={active}>
         {active==="Overview" ? <>
-          <div className="welcome-row"><div><div className="eyebrow">YOUR CREATIVE WORKSPACE</div><h1>Welcome back, {firstName}.</h1><p className="muted">Your stories, studio and channels — all in one place.</p></div><div className="welcome-actions"><button className="button secondary" onClick={()=>setActive("Story Workshop")}>＋ New story</button><button className="button primary" onClick={()=>setActive("Social Command")}>Create a post <span>→</span></button></div></div>
-          <div className="hero-card"><div className="hero-content"><div className="eyebrow light">THE KUKIRIZA TRUST STORY STUDIO</div><h2>Stories carry<br/><em>our memory forward.</em></h2><p>Build worlds. Make something meaningful. Share it with the world.</p><button className="hero-link" onClick={()=>setActive("Story Workshop")}>Open Story Workshop <span>↗</span></button></div><div className="hero-symbol"><div className="ring ring-one"/><div className="ring ring-two"/><div className="tree-mark">✳</div></div></div>
-          <div className="section-heading"><div><h3>Your workspace</h3><p className="muted">A live snapshot — connected data appears as you set up each module.</p></div><span className="live-pill"><i/> WORKSPACE</span></div>
-          <div className="stats-grid">
-            <div className="stat-card"><div className="stat-head"><span>Connected channels</span><span>◎</span></div><div className="stat-number">{connectedCount===null?"—":connectedCount}</div><small>{connectedCount===null?"No provider data yet":"Connection records in this workspace"}</small></div>
-            <div className="stat-card"><div className="stat-head"><span>Stories in library</span><span>▤</span></div><div className="stat-number">{storyCount===null?"—":storyCount}</div><small>{storyCount===null?"Story module not configured":"Saved story records"}</small></div>
-            <div className="stat-card"><div className="stat-head"><span>Scheduled posts</span><span>◷</span></div><div className="stat-number">—</div><small>Connect a publishing provider</small></div>
-            <div className="stat-card"><div className="stat-head"><span>Performance</span><span>⌁</span></div><div className="stat-number">—</div><small>Awaiting channel analytics</small></div>
-          </div>
-          <div className="section-heading"><div><h3>Make your next move</h3><p className="muted">Start with the heart of MMS, then bring your channels online.</p></div></div>
-          <div className="quick-grid"><button onClick={()=>setActive("Story Workshop")}><span className="quick-icon">✎</span><b>Shape a story</b><small>Develop an idea, outline or episode.</small><span className="quick-arrow">↗</span></button><button onClick={()=>setActive("Production")}><span className="quick-icon">◉</span><b>Start production</b><small>Plan narration, scenes and visuals.</small><span className="quick-arrow">↗</span></button><button onClick={()=>setActive("Social Command")}><span className="quick-icon">◎</span><b>Connect a channel</b><small>Bring your publishing accounts in.</small><span className="quick-arrow">↗</span></button></div>
-          <div className="setup-banner"><div className="banner-icon">✦</div><div><b>First-time setup</b><p>Connect your workspace, confirm your security settings and link the first social account.</p></div><button className="button secondary" onClick={()=>setActive("Integrations")}>Setup integrations →</button></div>
+          <section className="studio-intro"><div><div className="eyebrow">KUKIRIZA TRUST · CREATOR WORKSPACE</div><h1>Your next story<br/><em>starts here.</em></h1><p>A thoughtful home for ideas, production and the work that carries them into the world.</p></div><div className="intro-stamp"><span>THE STORY STUDIO</span><b>MM<span>S</span></b><small>ROOTED IN STORY</small></div></section>
+          <section className="dashboard-feature-grid">
+            <div className="feature-story-panel"><div className="feature-orbit orbit-a"/><div className="feature-orbit orbit-b"/><div className="feature-ornament">✳</div><div className="eyebrow light">THE CREATIVE DESK</div><h2>Make something<br/><em>worth remembering.</em></h2><p>Shape an idea, build its world, then bring it to life — one considered step at a time.</p><div className="feature-actions"><button className="button feature-primary" onClick={()=>setActive("Story Workshop")}>Open Story Workshop <span>↗</span></button><button className="feature-text-button" onClick={()=>setActive("Production")}>Go to production <span>→</span></button></div><div className="feature-index">01 <span>—</span> THE MAKING OF A STORY</div></div>
+            <aside className="studio-pulse"><div className="pulse-heading"><div><div className="eyebrow">AT A GLANCE</div><h3>Your studio</h3></div><span className="pulse-live"><i/> LIVE</span></div><div className="pulse-metric"><span className="pulse-icon">▤</span><div><small>Stories in your library</small><b>{storyCount===null?"—":storyCount}</b></div><span className="pulse-arrow">↗</span></div><div className="pulse-metric"><span className="pulse-icon">◎</span><div><small>Connected channels</small><b>{connectedCount===null?"—":connectedCount}</b></div><span className="pulse-arrow">↗</span></div><div className="pulse-status"><span className="status-ring"/><div><b>{loadingWorkspace?"Loading workspace":"Workspace ready"}</b><small>{workspace}</small></div></div><button className="pulse-link" onClick={()=>setActive("Integrations")}>Manage your connections <span>→</span></button></aside>
+          </section>
+          <section className="launch-section"><div className="launch-heading"><div><div className="eyebrow">PICK UP THE THREAD</div><h3>Where would you like to begin?</h3></div><span>YOUR CREATIVE WORKFLOW</span></div><div className="launch-grid">
+            <button className="launch-card launch-story" onClick={()=>setActive("Story Workshop")}><span className="launch-number">01 / CREATE</span><span className="launch-symbol">✎</span><b>Shape a story</b><small>Develop a seed into an outline, episode or complete story.</small><span className="launch-go">↗</span></button>
+            <button className="launch-card launch-production" onClick={()=>setActive("Production")}><span className="launch-number">02 / MAKE</span><span className="launch-symbol">◉</span><b>Build a production</b><small>Plan scenes, narration, visuals and the final cut.</small><span className="launch-go">↗</span></button>
+            <button className="launch-card launch-assets" onClick={()=>setActive("Asset Vault")}><span className="launch-number">03 / ORGANISE</span><span className="launch-symbol">▧</span><b>Gather your assets</b><small>Keep the creative material behind every release.</small><span className="launch-go">↗</span></button>
+            <button className="launch-card launch-publish" onClick={()=>setActive("Calendar")}><span className="launch-number">04 / SHARE</span><span className="launch-symbol">↗</span><b>Plan a release</b><small>Prepare drafts and organise your publishing calendar.</small><span className="launch-go">↗</span></button>
+          </div></section>
+          <section className="studio-bottom-grid"><div className="workflow-note"><div className="eyebrow">A STUDIO BUILT AROUND STORY</div><h3>From imagination<br/>to a lasting impression.</h3><p>MMS brings your creative process into one calm, connected workspace. Your work stays yours, and every publishing step remains under your control.</p><button onClick={()=>setActive("Story Library")}>Explore your story library <span>→</span></button></div><div className="workspace-note"><span className="note-mark">✦</span><div className="eyebrow">A NOTE FROM THE STUDIO</div><h3>Good stories deserve care.</h3><p>Keep source notes, cultural context and creative decisions close to the work as it grows.</p><button onClick={()=>setActive("Story Bible")}>Open Story Bible <span>↗</span></button></div></section>
         </> : (active === "Story Workshop" || active === "Story Library" || active === "Story Bible" || active === "Production") ? <StoryStudio workspaceId={workspaceId} userId={user.id} title={active} onNavigate={tab=>setActive(tab)} /> : (active === "Asset Vault" || active === "Video Vault") ? <AssetVault workspaceId={workspaceId} userId={user.id} title={active} /> : active === "Calendar" ? <ContentCalendar workspaceId={workspaceId} userId={user.id} /> : active === "Campaigns" ? <CampaignsPage workspaceId={workspaceId} userId={user.id} /> : active === "Analytics" ? <AnalyticsPage workspaceId={workspaceId} /> : (active === "Integrations" || active === "Social Command") ? <IntegrationsPage workspaceId={workspaceId} title={active} /> : <ModulePage title={active} details={modules[active]} onBack={()=>setActive("Overview")}/> }
         {loadingWorkspace && <div className="loading-line">Loading workspace…</div>}
       </div>
@@ -314,9 +313,7 @@ function Dashboard({ user, onSignOut }: { user: User; onSignOut: () => void }) {
       {nav.filter(item=>mobilePrimary.includes(item.label)).map(item=><button key={item.label} aria-current={active===item.label?"page":undefined} className={active===item.label?"mobile-nav-item active":"mobile-nav-item"} onClick={()=>{setActive(item.label);setMobileMenuOpen(false);}}><span>{item.icon}</span><small>{item.label==="Social Command"?"Social":item.label}</small></button>)}
       <button className={!mobilePrimary.includes(active)?"mobile-nav-item active":"mobile-nav-item"} aria-expanded={mobileMenuOpen} aria-label="More sections" onClick={()=>setMobileMenuOpen(v=>!v)}><span>•••</span><small>More</small></button>
     </nav>
-    {mobileMenuOpen && <div className="mobile-more-menu" role="group" aria-label="More studio sections">
-      {nav.filter(item=>!mobilePrimary.includes(item.label)).map(item=><button key={item.label} onClick={()=>{setActive(item.label);setMobileMenuOpen(false);}}><span>{item.icon}</span>{item.label}</button>)}
-    </div>}
+    {mobileMenuOpen && <div className="mobile-more-menu" role="group" aria-label="More studio sections">{nav.filter(item=>!mobilePrimary.includes(item.label)).map(item=><button key={item.label} onClick={()=>{setActive(item.label);setMobileMenuOpen(false);}}><span>{item.icon}</span>{item.label}</button>)}</div>}
   </div>;
 }
 
